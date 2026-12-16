@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" class="no-webgl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vamsi Krishna Dasari · AI Engineer</title>
+  <meta name="description" content="Vamsi Krishna Dasari, AI engineer in Chennai. LLM agents, retrieval and evaluation, plus a creative lab of generative art made with code." />
+  <meta name="theme-color" content="#05060b" />
+  <meta property="og:title" content="Vamsi Krishna Dasari · AI Engineer" />
+  <meta property="og:description" content="I build AI systems, and I don't call one finished until a number says it works." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dasarivamsikrishna07.github.io/" />
+  <meta property="og:image" content="https://dasarivamsikrishna07.github.io/assets/lab/a-thousand-ways.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://dasarivamsikrishna07.github.io/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffb454'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ece7dd' stroke-opacity='.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#origin">Skip to content</a>
+
+  <canvas id="universe" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="meteors" id="meteors" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a href="#top" class="mark" aria-label="Back to top">VKD<span>·</span></a>
+    <nav aria-label="Primary">
+      <a href="#systems">Work</a>
+      <a href="#record">Resume</a>
+      <a href="#signal" class="pill">Get in touch</a>
+    </nav>
+  </header>
+
+  <nav class="chapters" aria-label="Chapters">
+    <ol>
+      <li><a href="#top" data-ch="top"><span class="lbl">Arrival</span><span class="num">00</span></a></li>
+      <li><a href="#origin" data-ch="origin"><span class="lbl">Origin</span><span class="num">01</span></a></li>
+      <li><a href="#toolkit" data-ch="toolkit"><span class="lbl">Toolkit</span><span class="num">02</span></a></li>
+      <li><a href="#systems" data-ch="systems"><span class="lbl">Systems</span><span class="num">03</span></a></li>
+      <li><a href="#lab" data-ch="lab"><span class="lbl">Creative lab</span><span class="num">04</span></a></li>
+      <li><a href="#orbit" data-ch="orbit"><span class="lbl">Orbit</span><span class="num">05</span></a></li>
+      <li><a href="#record" data-ch="record"><span class="lbl">Record</span><span class="num">06</span></a></li>
+      <li><a href="#signal" data-ch="signal"><span class="lbl">Signal</span><span class="num">07</span></a></li>
+    </ol>
+    <p class="ly mono" aria-hidden="true"><span id="ly">0.00</span> / 4.24 ly</p>
+  </nav>
+
+  <main>
+    <!-- 00 ARRIVAL -->
+    <section id="top" class="chapter hero left">
+      <div class="hero-inner">
+        <p class="eyebrow mono">AI engineer · Chennai, India</p>
+        <h1 class="title" aria-label="Vamsi Krishna Dasari">
+          <span class="line" aria-hidden="true"><span>Vamsi Krishna</span></span>
+          <span class="line soft" aria-hidden="true"><span>Dasari</span></span>
+        </h1>
+        <p class="hero-sub">I build AI systems, and I don't call one finished until a number says it works.</p>
+        <div class="actions">
+          <a class="btn solid" href="#systems">See my work <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="Vamsi_Krishna_Dasari_Resume.pdf" download>Download resume</a>
+        </div>
+      </div>
+      <div class="scroll-cue mono" aria-hidden="true"><span></span>Scroll to travel</div>
+    </section>
+
+    <!-- 01 ORIGIN -->
+    <section id="origin" class="chapter left">
+      <div class="copy">
+        <p class="eyebrow mono rv">Chapter 01 · Origin</p>
+        <h2 class="rv">Three revisions of the same <em>curiosity.</em></h2>
+        <p class="rv">I started with dashboards, learning what data could say. Then came computer vision, teaching a webcam to read a face. Now it's LLM systems. By day I'm a GenAI engineer at IT Resonance, working on agents, retrieval and evaluation for enterprise SAP integration.</p>
+        <p class="rv">After hours I build evaluation tools and offline data software, and I make small pieces of generative art for people I care about.</p>
+        <ol class="beliefs rv">
+          <li><span class="mono">A</span><div><b>Measure it.</b> If quality isn't measured, it can't be trusted. Every system gets an eval and a release gate.</div></li>
+          <li><span class="mono">B</span><div><b>Keep the core deterministic.</b> The model sits at the edges. The logic you depend on stays testable.</div></li>
+          <li><span class="mono">C</span><div><b>Your data stays yours.</b> Offline-first wherever it can be.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 02 TOOLKIT -->
+    <section id="toolkit" class="chapter stack">
+      <div class="chapter-head">
+        <p class="eyebrow mono rv">Chapter 02 · Toolkit</p>
+        <h2 class="rv">The kit I <em>build</em> with.</h2>
+      </div>
+      <div class="kit">
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>01</span><span>8 tools</span></div>
+          <h3>GenAI</h3>
+          <p>Agents that plan, retrieve and check their own work.</p>
+          <ul><li>Multi-agent systems</li><li>RAG</li><li>Hybrid search</li><li>Reranking</li><li>Tool calling</li><li>MCP</li><li>Knowledge graphs</li><li>LLM evaluation</li></ul>
+        </article>
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>02</span><span>7 tools</span></div>
+          <h3>Frameworks</h3>
+          <p>What I build with, day to day.</p>
+          <ul><li>LangGraph</li><li>LangChain</li><li>FastAPI</li><li>Pydantic</li><li>Flask</li><li>Streamlit</li><li>Next.js</li></ul>
+        </article>
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>03</span><span>5 tools</span></div>
+          <h3>Languages</h3>
+          <p>What I think in.</p>
+          <ul><li>Python</li><li>TypeScript</li><li>SQL</li><li>JavaScript</li><li>HTML &amp; CSS</li></ul>
+        </article>
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>04</span><span>8 tools</span></div>
+          <h3>Data</h3>
+          <p>Where the knowledge lives.</p>
+          <ul><li>PostgreSQL</li><li>pgvector</li><li>Neo4j</li><li>Supabase</li><li>pandas</li><li>NumPy</li><li>OpenCV</li><li>Power BI</li></ul>
+        </article>
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>05</span><span>5 tools</span></div>
+          <h3>Quality</h3>
+          <p>How I know it actually works.</p>
+          <ul><li>pytest</li><li>mypy --strict</li><li>ruff</li><li>import-linter</li><li>Langfuse</li></ul>
+        </article>
+        <article class="kit-card rv">
+          <div class="kit-top mono"><span>06</span><span>8 tools</span></div>
+          <h3>Ship</h3>
+          <p>How it reaches real people.</p>
+          <ul><li>Google Cloud (GCP)</li><li>Cloud Run</li><li>Cloud Storage</li><li>Docker</li><li>GitHub Actions</li><li>SAP BTP</li><li>Vercel</li><li>Linux</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 SYSTEMS -->
+    <section id="systems" class="chapter stack">
+      <div class="chapter-head">
+        <p class="eyebrow mono rv">Chapter 03 · Systems</p>
+        <h2 class="rv">Built to be <em>trusted</em>, not just demoed.</h2>
+      </div>
+      <div class="systems">
+        <article class="sys rv">
+          <p class="sys-kicker mono">Evaluation &amp; LLMOps</p>
+          <h3>RAGOps Lab</h3>
+          <p>A RAG assistant that fails on purpose. A labelled eval explains why, and a GitHub Actions release gate blocks the regression. It's told in five acts: failure, investigation, improvement, regression, challenge.</p>
+          <dl class="stats mono">
+            <div><dt>Labelled eval cases</dt><dd>28</dd></div>
+            <div><dt>Retrieval configs</dt><dd>3</dd></div>
+            <div><dt>Release gate in CI</dt><dd>1</dd></div>
+          </dl>
+          <p class="tags mono">Python · RAG · Gemini · Streamlit · pytest · GitHub Actions</p>
+          <a class="sys-link" href="https://github.com/dasarivamsikrishna07/ragops-lab" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="sys rv">
+          <p class="sys-kicker mono">Data quality · Offline-first</p>
+          <h3>Import Doctor</h3>
+          <p>An offline data-quality engine for CSV, Excel, JSON and XML. It explains every issue in plain language and fixes it reversibly. The validation core is fully deterministic, and its architecture rules are enforced in CI.</p>
+          <dl class="stats mono">
+            <div><dt>Tests passing</dt><dd>342</dd></div>
+            <div><dt>Coverage</dt><dd>98%</dd></div>
+            <div><dt>File formats</dt><dd>4</dd></div>
+          </dl>
+          <p class="tags mono">Python 3.12 · mypy --strict · ruff · import-linter · pytest</p>
+          <a class="sys-link" href="https://github.com/dasarivamsikrishna07/import-doctor" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="sys sys-wide rv">
+          <div>
+            <p class="sys-kicker mono">Static site generation · Private</p>
+            <h3>SkillUp Arena</h3>
+            <p>An offline study library generated by a single dependency-free Python script. It covers DSA with runnable, tested solutions, GATE CS and Data Science &amp; AI with worked numericals, and system design.</p>
+          </div>
+          <dl class="stats mono">
+            <div><dt>Lesson pages</dt><dd>962</dd></div>
+            <div><dt>Topics</dt><dd>41</dd></div>
+            <div><dt>Practice questions</dt><dd>3,088</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 CREATIVE LAB -->
+    <section id="lab" class="chapter stack">
+      <div class="chapter-head">
+        <p class="eyebrow mono rv">Chapter 04 · Creative lab</p>
+        <h2 class="rv">Small things, made for fun and for <em>people.</em></h2>
+        <p class="head-note rv">Every piece runs live in your browser. Pick one to open it.</p>
+      </div>
+      <div class="gallery">
+        <a class="tile tile-hero rv" href="https://dasarivamsikrishna07.github.io/a-thousand-ways/" target="_blank" rel="noopener">
+          <img src="assets/lab/a-thousand-ways.jpg" alt="A glowing heart drawn from the words I love you in 206 languages" width="1138" height="640" loading="lazy" />
+          <span class="tile-meta"><b>A Thousand Ways to Say I Love You</b><small>A short animated story that ends in a heart drawn from "I love you" in 206 languages, with a star hiding a note.</small><em class="mono">Next.js · TypeScript · Canvas</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/eye_python/" target="_blank" rel="noopener">
+          <img src="assets/lab/eye.jpg" alt="Thousands of words arranged into the shape of an eye" width="800" height="500" loading="lazy" />
+          <span class="tile-meta"><b>The Eye Within Words</b><small>Thousands of quotes form an eye that blinks and follows your cursor.</small><em class="mono">Python · Canvas</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/flower2_python/" target="_blank" rel="noopener">
+          <img src="assets/lab/sakura.jpg" alt="Pink cherry blossoms on a dark background, rendered in 3D" width="800" height="499" loading="lazy" />
+          <span class="tile-meta"><b>Sakura in 3D</b><small>A cherry branch blooms petal by petal. Every frame comes from one Python script, with no 3D engine.</small><em class="mono">Python · NumPy · OpenCV</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/lily-animation-python/" target="_blank" rel="noopener">
+          <img src="assets/lab/lily.jpg" alt="A bouquet of oriental lilies opening" width="800" height="500" loading="lazy" />
+          <span class="tile-meta"><b>Lily Bouquet</b><small>Oriental lilies open in 3D, rendered procedurally.</small><em class="mono">Python · NumPy · OpenCV</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/sunflower/" target="_blank" rel="noopener">
+          <img src="assets/lab/sunflower.jpg" alt="Hand-drawn sunflowers on a night sky" width="800" height="500" loading="lazy" />
+          <span class="tile-meta"><b>Sunflowers</b><small>Hand-drawn sunflowers grow, sway and bloom at night.</small><em class="mono">HTML · CSS · JS</em></span>
+        </a>
+        <a class="tile tile-game rv" href="https://dasarivamsikrishna07.github.io/Block-Puzzle-Game/" target="_blank" rel="noopener">
+          <span class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="tile-meta"><b>Neon Blocks</b><small>A falling-block puzzle with particles, power-ups and touch controls. It runs on Pygame, compiled to WebAssembly.</small><em class="mono">Play in browser · Pygame · WASM</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/birthday_wish/" target="_blank" rel="noopener">
+          <img src="assets/lab/birthday-wish.jpg" alt="An animated birthday card" width="800" height="500" loading="lazy" />
+          <span class="tile-meta"><b>Birthday Card</b><small>A six-page card with a countdown, a memory lane and a letter.</small><em class="mono">HTML · CSS · JS</em></span>
+        </a>
+        <a class="tile rv" href="https://dasarivamsikrishna07.github.io/be-my-valentine/" target="_blank" rel="noopener">
+          <img src="assets/lab/be-my-valentine.jpg" alt="A playful valentine page" width="800" height="500" loading="lazy" />
+          <span class="tile-meta"><b>Be My Valentine</b><small>The "No" button runs away. Add ?to=Name to personalise the link.</small><em class="mono">HTML · CSS · JS</em></span>
+        </a>
+        <a class="tile tile-more rv" href="https://github.com/dasarivamsikrishna07" target="_blank" rel="noopener">
+          <span class="more-count" aria-hidden="true">18</span>
+          <span class="tile-meta"><b>Everything else is on GitHub</b><small>18 public repositories, from Power BI dashboards to WebAssembly games.</small><em class="mono">github.com/dasarivamsikrishna07 ↗</em></span>
+        </a>
+      </div>
+
+      <div class="also rv">
+        <p class="eyebrow mono">Also built</p>
+        <ul>
+          <li><a href="https://dasarivamsikrishna07.github.io/ResumeForge/" target="_blank" rel="noopener"><b>ResumeForge</b><span>A resume builder, ATS checker and mock-interview kit for students</span><em class="mono">JS · Node.js ↗</em></a></li>
+          <li><a href="https://github.com/dasarivamsikrishna07/age-gender-prediction" target="_blank" rel="noopener"><b>Age &amp; Gender Prediction</b><span>Real-time face detection from a webcam or an uploaded image</span><em class="mono">Flask · OpenCV DNN ↗</em></a></li>
+          <li><a href="https://github.com/dasarivamsikrishna07/deploy-agent" target="_blank" rel="noopener"><b>deploy-agent</b><span>A starter AI agent built with Next.js and the eve framework</span><em class="mono">TypeScript · Next.js ↗</em></a></li>
+          <li><a href="https://github.com/dasarivamsikrishna07/Amazon_Sales_Analysis" target="_blank" rel="noopener"><b>Amazon Sales Analysis</b><span>Pricing, discount and rating patterns, from EDA to dashboards</span><em class="mono">pandas · SQL · Power BI ↗</em></a></li>
+          <li><a href="https://github.com/dasarivamsikrishna07/bank-loan-dashboard" target="_blank" rel="noopener"><b>Bank Loan Dashboard</b><span>Approvals, default risk and applicant demographics</span><em class="mono">Power BI ↗</em></a></li>
+          <li><a href="https://github.com/dasarivamsikrishna07/Car_Sales_Analysis" target="_blank" rel="noopener"><b>Car Sales Insights</b><span>Regional, model and customer-segment trends</span><em class="mono">Power BI · Excel ↗</em></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 05 ORBIT -->
+    <section id="orbit" class="chapter right">
+      <div class="orbit-wrap">
+        <svg class="orbits" id="orbits" viewBox="-250 -250 500 500" aria-hidden="true"></svg>
+        <div class="copy">
+          <p class="eyebrow mono rv">Chapter 05 · Orbit</p>
+          <h2 class="rv">Every year, a wider <em>orbit.</em></h2>
+          <p class="orbit-hint mono rv">The centre is where I started. Each ring outward is the next step. Hover a step to trace its ring.</p>
+          <ol class="timeline" id="timeline">
+            <li class="rv" data-o="0" tabindex="0"><span class="yr mono">2020–24</span><div><h3>B.Tech, Computer Science</h3><p>Sri Venkateswara Engineering College · CGPA 8.18</p></div></li>
+            <li class="rv" data-o="1" tabindex="0"><span class="yr mono">2024</span><div><h3>Data Science &amp; ML Intern</h3><p>Datavalley · Python and SQL analysis for reporting</p></div></li>
+            <li class="rv" data-o="2" tabindex="0"><span class="yr mono">2025</span><div><h3>AI Intern</h3><p>IT Resonance · OCR, document and email AI pipelines</p></div></li>
+            <li class="rv now" data-o="3" tabindex="0"><span class="yr mono">2026</span><div><h3>Associate GenAI Developer</h3><p>IT Resonance · LLM agents, retrieval and evaluation</p></div></li>
+            <li class="rv next" data-o="4"><a href="#signal"><span class="yr mono">Next</span><div><h3>Your team?</h3><p>Open to GenAI and AI engineering roles <span aria-hidden="true">→</span></p></div></a></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 RECORD -->
+    <section id="record" class="chapter left">
+      <div class="record-wrap">
+        <div class="copy">
+          <p class="eyebrow mono rv">Chapter 06 · Record</p>
+          <h2 class="rv">The whole flight log, on <em>one page.</em></h2>
+          <p class="rv">Everything above, in a format your hiring team already knows. One page, ready to forward.</p>
+          <div class="actions rv">
+            <a class="btn solid" href="Vamsi_Krishna_Dasari_Resume.pdf" download>Download PDF <span aria-hidden="true">↓</span></a>
+            <a class="btn ghost" href="Vamsi_Krishna_Dasari_Resume.pdf" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="doc rv">
+          <div class="doc-bar mono"><span>vamsi_krishna_dasari_resume.pdf</span><span>1 page · PDF</span></div>
+          <div class="doc-frame">
+            <iframe src="Vamsi_Krishna_Dasari_Resume.pdf#toolbar=0&amp;navpanes=0&amp;view=FitH" title="Resume preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+            <a class="doc-shield" href="Vamsi_Krishna_Dasari_Resume.pdf" target="_blank" rel="noopener"><span class="mono">Open full resume ↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 SIGNAL -->
+    <section id="signal" class="chapter signal">
+      <p class="eyebrow mono rv">Chapter 07 · Signal</p>
+      <h2 class="huge rv">Send a <em>signal.</em></h2>
+      <p class="lede rv">Hiring for GenAI or AI engineering, or building something with language models? I'd like to hear about it.</p>
+      <a class="email rv" href="mailto:dasarivamsikrishna07@gmail.com">dasarivamsikrishna07@gmail.com</a>
+      <div class="links rv">
+        <a class="btn ghost" href="https://www.linkedin.com/in/vamsikrishna-dasari/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="https://github.com/dasarivamsikrishna07" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="Vamsi_Krishna_Dasari_Resume.pdf" download>Resume <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>Hand-built. The galaxy and nebula are rendered live in your browser.</span>
+    <span>© <span id="yr">2026</span> Vamsi Krishna Dasari</span>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="halo">
+        <stop offset="0" stop-color="#ffe2b8" stop-opacity="0.95" />
+        <stop offset="0.35" stop-color="#ffb454" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#ffb454" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="shade">
+        <stop offset="0" stop-color="#05060b" stop-opacity="0.55" />
+        <stop offset="0.8" stop-color="#05060b" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#05060b" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- UI: works without WebGL -->
+  <script>
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag, attrs = {}) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    };
+
+    // ---- orbits: centre = where it started, each ring outward = the next step ----
+    const ORB = [
+      { label: ["B.TECH CS", "2020–24"] },
+      { r: 80,  label: "2024 · DATA SCIENCE", period: 46, rest: 62 },
+      { r: 130, label: "2025 · AI INTERN",            period: 64, rest: 118 },
+      { r: 180, label: "2026 · GENAI DEVELOPER",      period: 88, rest: 72, now: true },
+      { r: 228, label: "NEXT · YOUR TEAM?",           period: 120, rest: 104, next: true },
+    ];
+    const osvg = document.getElementById("orbits");
+    osvg.append(el("circle", { r: 248, class: "backdrop" }));
+    const groups = ORB.map((o, i) => {
+      const g = el("g", { class: "o" + (o.now ? " now" : "") + (o.next ? " next" : ""), "data-o": i });
+      if (i === 0) {
+        g.append(el("circle", { r: 56, fill: "url(#halo)" }), el("circle", { r: 9, class: "sun" }));
+        o.label.forEach((t, k) => {
+          const tx = el("text", { x: 0, y: 30 + k * 14, "text-anchor": "middle", class: k ? "sub" : "" });
+          tx.textContent = t; g.append(tx);
+        });
+      } else {
+        g.append(el("circle", { r: o.r, class: "ring" }));
+        // label written along the top of its own ring
+        const R = o.r + 7, a1 = (-165 * Math.PI) / 180, a2 = (-15 * Math.PI) / 180;
+        const id = `arc-${i}`;
+        g.append(el("path", { id, d: `M ${R * Math.cos(a1)} ${R * Math.sin(a1)} A ${R} ${R} 0 0 1 ${R * Math.cos(a2)} ${R * Math.sin(a2)}`, fill: "none" }));
+        const tx = el("text", { "text-anchor": "middle" });
+        const tp = el("textPath", { href: `#${id}`, startOffset: "50%" });
+        tp.textContent = o.label; tx.append(tp); g.append(tx);
+        // planet
+        const pl = el("g", { class: "planet" });
+        if (o.now) pl.append(el("circle", { r: 26, fill: "url(#halo)" }), el("circle", { r: 9, class: "ping" }));
+        pl.append(el("circle", { r: o.now ? 9 : o.next ? 8 : 6, class: "dot" }));
+        if (o.next) { const q = el("text", { y: 3.5, "text-anchor": "middle", class: "q" }); q.textContent = "?"; pl.append(q); }
+        g.append(pl);
+        o.pl = pl;
+      }
+      osvg.append(g);
+      return g;
+    });
+    // planets drift along the lower half of their ring only, so they never cover the labels
+    const place = (t) => {
+      ORB.forEach((o, i) => {
+        if (!o.pl) return;
+        const deg = reduce ? o.rest : 90 + 52 * Math.sin((t / 1000 / o.period) * Math.PI * 2 + i * 1.7);
+        const rad = (deg * Math.PI) / 180;
+        o.pl.setAttribute("transform", `translate(${(o.r * Math.cos(rad)).toFixed(2)} ${(o.r * Math.sin(rad)).toFixed(2)})`);
+      });
+      if (!reduce) requestAnimationFrame(place);
+    };
+    place(0);
+    // hover / focus a step in the list (or a ring) to trace it
+    const items = [...document.querySelectorAll("#timeline li")];
+    const focusOrbit = (i) => {
+      osvg.classList.toggle("hl", i !== null);
+      groups.forEach((g, k) => g.classList.toggle("on", k === i));
+      items.forEach((li, k) => li.classList.toggle("on", k === i));
+    };
+    items.forEach((li, i) => {
+      li.addEventListener("mouseenter", () => focusOrbit(i));
+      li.addEventListener("focusin", () => focusOrbit(i));
+      li.addEventListener("mouseleave", () => focusOrbit(null));
+      li.addEventListener("focusout", () => focusOrbit(null));
+    });
+    groups.forEach((g, i) => {
+      g.addEventListener("mouseenter", () => focusOrbit(i));
+      g.addEventListener("mouseleave", () => focusOrbit(null));
+    });
+
+    // ---- shooting stars ----
+    const met = document.getElementById("meteors");
+    const shoot = () => {
+      if (!document.hidden) {
+        const m = document.createElement("span");
+        m.style.left = `${20 + Math.random() * 75}%`;
+        m.style.top = `${Math.random() * 45}%`;
+        m.style.setProperty("--len", `${120 + Math.random() * 160}px`);
+        met.append(m);
+        m.addEventListener("animationend", () => m.remove());
+      }
+      setTimeout(shoot, 5000 + Math.random() * 9000);
+    };
+    if (!reduce) setTimeout(shoot, 2500);
+
+    // ---- reveal on scroll ----
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    document.querySelectorAll(".rv, .const").forEach((n) => io.observe(n));
+
+    // ---- chapter nav + distance ----
+    const links = [...document.querySelectorAll(".chapters a")];
+    const so = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => {
+        const on = a.dataset.ch === e.target.id;
+        a.classList.toggle("active", on);
+        on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+      });
+    }), { rootMargin: "-50% 0px -50% 0px" });
+    document.querySelectorAll("main > section").forEach((s) => so.observe(s));
+
+    const ly = document.getElementById("ly");
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      ly.textContent = ((scrollY / Math.max(1, max)) * 4.24).toFixed(2);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    document.getElementById("yr").textContent = new Date().getFullYear();
+  })();
+  </script>
+
+  <!-- WebGL universe -->
+  <script type="module">
+    import * as THREE from "three";
+
+    const canvas = document.getElementById("universe");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // If WebGL is unavailable this throws, and the page keeps the CSS starfield (html.no-webgl).
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    const DPR = Math.min(devicePixelRatio, 2);
+    renderer.setPixelRatio(DPR);
+    renderer.setClearColor(0x05060b, 1);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
+    const small = innerWidth < 760;
+    const uTime = { value: 0 };
+
+    // ---------- nebula sky (3D noise on view direction, so it parallaxes as the camera turns) ----------
+    const NOISE = /* glsl */`
+      vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+      vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+      vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+      float snoise(vec3 v){
+        const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+        vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+        vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g;
+        vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+        vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+        i=mod289(i);
+        vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+        float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+        vec4 j=p-49.0*floor(p*ns.z*ns.z);
+        vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+        vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+        vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+        vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+        vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+        vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+        vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+        p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+        vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+        return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+      }
+      float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<OCT;i++){ s+=a*snoise(p); p*=2.03; a*=0.5; } return s; }`;
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, depthTest: false,
+      defines: { OCT: small ? 3 : 5 },
+      uniforms: { uTime },
+      vertexShader: /* glsl */`
+        varying vec3 vDir;
+        void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: NOISE + /* glsl */`
+        uniform float uTime; varying vec3 vDir;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+        void main(){
+          vec3 d = normalize(vDir);
+          vec3 q = d * 1.7 + vec3(0.0, uTime * 0.004, 0.0);
+          float w  = fbm(q);
+          float n  = fbm(q * 1.4 + w * 1.6);
+          float n2 = fbm(q * 2.3 - w * 1.2 + 4.0);
+          vec3 col = vec3(0.020, 0.024, 0.043);
+          col += vec3(0.11, 0.13, 0.36) * smoothstep(-0.05, 0.75, n)  * 0.55;   // indigo clouds
+          col += vec3(0.34, 0.07, 0.24) * smoothstep(0.10, 0.85, n2)  * 0.45;   // rose filaments
+          col += vec3(0.03, 0.22, 0.26) * smoothstep(0.25, 0.95, -n)  * 0.35;   // teal pockets
+          float band = exp(-pow(d.y * 4.0, 2.0));                             // galactic plane glow
+          col += vec3(0.42, 0.26, 0.13) * band * (0.18 + 0.35 * max(n, 0.0));
+          col *= 0.85 + 0.15 * smoothstep(-0.6, 0.6, w);
+          col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;                        // dither, no banding
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    });
+    const skySphere = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 32), skyMat);
+    skySphere.renderOrder = -10;
+    scene.add(skySphere);
+
+    // ---------- point shader shared by galaxy, bulge and far stars ----------
+    const vert = /* glsl */`
+      uniform float uTime; uniform float uSize; uniform float uSpin;
+      attribute float aScale;
+      varying vec3 vColor; varying float vTw;
+      void main() {
+        vec4 mp = modelMatrix * vec4(position, 1.0);
+        float d = length(mp.xz);
+        float ang = atan(mp.x, mp.z) + uSpin * uTime * 0.12 / (d + 0.6);
+        mp.x = sin(ang) * d; mp.z = cos(ang) * d;
+        vec4 vp = viewMatrix * mp;
+        gl_Position = projectionMatrix * vp;
+        gl_PointSize = uSize * aScale / -vp.z;
+        vColor = color;
+        vTw = 0.7 + 0.3 * sin(uTime * 1.7 + aScale * 53.0 + position.x * 7.0);
+      }`;
+    const frag = /* glsl */`
+      varying vec3 vColor; varying float vTw;
+      void main() {
+        float d = distance(gl_PointCoord, vec2(0.5));
+        float s = pow(max(0.0, 1.0 - d * 2.0), 2.6);
+        if (s < 0.01) discard;
+        gl_FragColor = vec4(vColor * s * vTw, 1.0);
+      }`;
+    const pointsMat = (size, spin) => new THREE.ShaderMaterial({
+      vertexShader: vert, fragmentShader: frag, vertexColors: true,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime, uSize: { value: size * DPR }, uSpin: { value: spin } },
+    });
+    const cloud = (n, fill) => {
+      const p = new Float32Array(n * 3), c = new Float32Array(n * 3), s = new Float32Array(n);
+      for (let i = 0; i < n; i++) fill(i, p, c, s);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+      g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+      g.setAttribute("aScale", new THREE.BufferAttribute(s, 1));
+      return g;
+    };
+
+    // ---------- spiral galaxy ----------
+    const G = { count: small ? 36000 : 100000, radius: 6.2, branches: 3, spin: 1.1, rand: 0.32, power: 3 };
+    const inside = new THREE.Color("#ffb45c"), outside = new THREE.Color("#5b6ee8");
+    const rose = new THREE.Color("#ff7a8a"), young = new THREE.Color("#b9d0ff");
+    const galaxyGeo = cloud(G.count, (i, p, c, s) => {
+      const r = Math.pow(Math.random(), 1.5) * G.radius;
+      const a = ((i % G.branches) / G.branches) * Math.PI * 2 + r * G.spin;
+      const j = () => Math.pow(Math.random(), G.power) * (Math.random() < 0.5 ? 1 : -1) * G.rand * (r + 0.4);
+      p.set([Math.cos(a) * r + j(), j() * 0.4, Math.sin(a) * r + j()], i * 3);
+      const col = inside.clone().lerp(outside, Math.min(1, (r / G.radius) * 1.15));
+      let sc = Math.random();
+      const roll = Math.random();
+      if (roll < 0.035 && r > 1.4) { col.copy(young); sc = 1.6 + Math.random() * 2.2; }  // young blue stars on the arms
+      else if (roll < 0.075) col.lerp(rose, 0.7);                                       // pink star-forming regions
+      else if (roll < 0.09) sc = 2.4 + Math.random() * 2;
+      c.set([col.r, col.g, col.b], i * 3);
+      s[i] = sc;
+    });
+    const galaxy = new THREE.Points(galaxyGeo, pointsMat(26, 1));
+    galaxy.rotation.x = 0.08;
+    scene.add(galaxy);
+
+    // ---------- core bulge ----------
+    const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const bulgeCol = new THREE.Color("#ffd9a8");
+    const bulge = new THREE.Points(cloud(small ? 5000 : 12000, (i, p, c, s) => {
+      p.set([gauss() * 0.55, gauss() * 0.22, gauss() * 0.55], i * 3);
+      c.set([bulgeCol.r, bulgeCol.g, bulgeCol.b], i * 3);
+      s[i] = 0.3 + Math.random() * 0.9;
+    }), pointsMat(26, 1));
+    bulge.rotation.x = 0.08;
+    scene.add(bulge);
+
+    // ---------- distant stars ----------
+    const warm = new THREE.Color("#ece7dd"), cool = new THREE.Color("#b9c6ff");
+    scene.add(new THREE.Points(cloud(small ? 2000 : 4500, (i, p, c, s) => {
+      const v = new THREE.Vector3().randomDirection().multiplyScalar(40 + Math.random() * 90);
+      p.set([v.x, v.y, v.z], i * 3);
+      const col = warm.clone().lerp(cool, Math.random());
+      c.set([col.r, col.g, col.b], i * 3);
+      s[i] = 0.4 + Math.pow(Math.random(), 3) * 1.6;
+    }), pointsMat(80, 0)));
+
+    // ---------- core glow ----------
+    const glowTex = (() => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+      const x = cv.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.25)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(cv);
+    })();
+    const glow = (color, size, op) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
+      s.scale.set(size, size, 1); scene.add(s);
+    };
+    glow("#ffc27a", 3.6, 0.7);
+    glow("#ff8a5c", 9, 0.14);
+
+    // ---------- scroll-driven camera: one key per chapter ----------
+    const KEYS = {
+      top:            [[0, 4.4, 7.2],     [-2.6, -0.3, 0]],
+      origin:         [[5.2, 1.4, 5.0],   [-1.5, 0, 1.6]],
+      toolkit:        [[0, 0.32, 3.4],    [0, 0.1, -5]],
+      systems:        [[3.2, 1.1, -6.4],  [0, -0.6, 0]],
+      lab:            [[-2.2, 7.5, 3.8],  [0, 0, 0]],
+      orbit:          [[4.4, 11, 3],      [4.4, 0, 0]],      // galactic core sits behind the "sun" of the orbit diagram
+      record:         [[-6.5, 2.6, -3.5], [1.2, 0, -2.8]],
+      signal:         [[0, -5.5, 15],     [0, 0.6, 0]],
+    };
+    // phones: copy sits on top of the galaxy, so keep it centred instead of beside the text
+    if (small) for (const k in KEYS) { KEYS[k][1][0] *= 0.25; KEYS[k][1][2] *= 0.25; }
+    if (small) KEYS.orbit = [[0, 13, 3.5], [0, 0, 0]];
+    const sections = [...document.querySelectorAll("main > section")];
+    const V = (a) => new THREE.Vector3(...a);
+    const keys = sections.map((s) => ({ s, p: V(KEYS[s.id][0]), l: V(KEYS[s.id][1]) }));
+    const tgtP = keys[0].p.clone(), tgtL = keys[0].l.clone();
+    const curP = tgtP.clone(), curL = tgtL.clone();
+    const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+    function updateTarget() {
+      const y = scrollY + innerHeight / 2;
+      const centers = keys.map((k) => k.s.offsetTop + k.s.offsetHeight / 2);
+      if (y <= centers[0]) { tgtP.copy(keys[0].p); tgtL.copy(keys[0].l); return; }
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (y < centers[i + 1]) {
+          const t = ease((y - centers[i]) / (centers[i + 1] - centers[i]));
+          tgtP.lerpVectors(keys[i].p, keys[i + 1].p, t);
+          tgtL.lerpVectors(keys[i].l, keys[i + 1].l, t);
+          return;
+        }
+      }
+      const last = keys[keys.length - 1];
+      tgtP.copy(last.p); tgtL.copy(last.l);
+    }
+    addEventListener("scroll", updateTarget, { passive: true });
+
+    const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+    addEventListener("pointermove", (e) => {
+      mouse.x = e.clientX / innerWidth - 0.5;
+      mouse.y = e.clientY / innerHeight - 0.5;
+    }, { passive: true });
+
+    function resize() {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.fov = innerWidth < 760 ? 72 : 60;
+      camera.updateProjectionMatrix();
+      updateTarget();
+    }
+    addEventListener("resize", resize);
+    resize();
+    curP.copy(tgtP); curL.copy(tgtL);
+
+    const clock = new THREE.Clock();
+    let running = true;
+    document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) loop(); });
+
+    let last = performance.now();
+    function frame() {
+      const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
+      uTime.value = reduce ? 0 : clock.getElapsedTime();
+      // time-based easing: settles in the same time on a fast GPU or a slow laptop
+      const k = reduce ? 1 : 1 - Math.exp(-dt * 3.2);
+      const km = 1 - Math.exp(-dt * 3);
+      mouse.sx += (mouse.x - mouse.sx) * km;
+      mouse.sy += (mouse.y - mouse.sy) * km;
+      curP.lerp(tgtP, k); curL.lerp(tgtL, k);
+      camera.position.set(curP.x + mouse.sx * 0.6, curP.y - mouse.sy * 0.35, curP.z);
+      camera.lookAt(curL);
+      skySphere.position.copy(camera.position);
+      renderer.render(scene, camera);
+    }
+    function loop() {
+      if (!running) return;
+      frame();
+      if (!reduce) requestAnimationFrame(loop);
+    }
+    if (reduce) {
+      addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
+      addEventListener("resize", () => requestAnimationFrame(frame));
+    }
+    loop();
+    document.documentElement.classList.remove("no-webgl");
+  </script>
+</body>
+</html>

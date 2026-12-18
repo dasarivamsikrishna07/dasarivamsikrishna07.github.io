@@ -7,7 +7,7 @@
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.getElementById("drift");
-  if (reduce || !canvas) { canvas?.remove(); return; }
+  if (reduce || !canvas || /[?&]nodrift/.test(location.search)) { canvas?.remove(); return; }
   const ctx = canvas.getContext("2d");
   const shared = (window.__snow = window.__snow || { wind: 0.6, flake: [0.85, 0.88, 0.95], sun: [1, 0.8, 0.7] });
 

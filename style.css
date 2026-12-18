@@ -50,7 +50,7 @@ html { scrollbar-color: rgba(238, 242, 247, 0.25) var(--bg); }
    A fixed element (not background-attachment: fixed) so scrolling never repaints it. */
 .poster {
   position: fixed; inset: 0; z-index: -4; pointer-events: none;
-  background: url("assets/scene-fallback.jpg") center 60% / cover no-repeat #1d2846;
+  background: url("assets/scene-fallback.jpg?v=20261218") center 60% / cover no-repeat #1d2846;
 }
 .scene-ready .poster { visibility: hidden; transition: visibility 0s 1.5s; }
 #scene {
@@ -283,10 +283,6 @@ footer {
   background: rgba(8, 13, 25, 0.9); border-top: 1px solid var(--line);
 }
 .credit { max-width: 70ch; }
-
-/* ---------- reveal: one quiet rise, not a show ---------- */
-.rv { opacity: 0; transform: translateY(16px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
-.rv.in { opacity: 1; transform: none; }
 
 /* ---------- fallback when WebGL is missing ---------- */
 .no-webgl .poster { visibility: visible; }

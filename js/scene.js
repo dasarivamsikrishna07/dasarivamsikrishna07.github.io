@@ -1,7 +1,7 @@
 // Background scene: a snowy mountain valley at first light, rendered with Three.js.
-// Budget: the terrain, its lighting and the trees are built once (in a worker);
-// per frame the GPU only shades the terrain with cheap texture lookups and moves
-// the snowflakes in the vertex shader. Resolution drops on its own if frames run long.
+// The range is generated and eroded once, in a worker; per frame the GPU shades it from
+// a few texture lookups, draws the forest as painted cards and moves the snowflakes in
+// the vertex shader.
 import * as THREE from "three";
 
 const canvas = document.getElementById("scene");
@@ -10,11 +10,14 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer: coarse)").matches;
 const small = innerWidth < 760 || coarse;
 
+// test switches (?off=terrain,trees,snow,sky,aa,hidpi), used only for measuring
+const OFF = (new URLSearchParams(location.search).get("off") || "").split(",");
 const shared = (window.__snow = window.__snow || { wind: 0.6, flake: [0.85, 0.88, 0.95], sun: [1, 0.8, 0.7] });
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", alpha: false, stencil: false });
+  if (/[?&]noscene/.test(location.search)) throw new Error("scene off (test switch)");
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !OFF.includes("aa"), powerPreference: "high-performance", alpha: false, stencil: false });
 } catch {
   root.classList.add("no-webgl");
   throw new Error("WebGL unavailable; static background shown");
@@ -23,7 +26,7 @@ try {
 // Emergency only: if a device cannot hold even 30 fps (old phones), it steps down.
 const QUALITY = [1, 0.8, 0.65];
 let qLevel = 0;
-const pixelRatio = () => Math.min(devicePixelRatio, 2) * QUALITY[qLevel];
+const pixelRatio = () => (OFF.includes("hidpi") ? 1 : Math.min(devicePixelRatio, 2)) * QUALITY[qLevel];
 renderer.setPixelRatio(pixelRatio());
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // shaders tone-map and gamma-encode themselves
 
@@ -31,7 +34,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 7000);
 
 // ---------- world extents ----------
-const W = { X0: -1650, X1: 1650, Z0: -1500, Z1: 420, nx: small ? 230 : 420, nz: small ? 140 : 240 };
+const W = { X0: -1650, X1: 1650, Z0: -1500, Z1: 420, nx: small ? 512 : 1024, nz: small ? 300 : 600 };
 const sunDirAt = (elDeg) => {
   const el = (elDeg * Math.PI) / 180, az = Math.atan2(0.55, -1); // from behind the viewer's left shoulder
   return new THREE.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)).normalize();
@@ -53,7 +56,8 @@ const U = {
   uZenith: { value: new THREE.Vector3() }, uHorizon: { value: new THREE.Vector3() }, uFogCol: { value: new THREE.Vector3() },
   uBelt: { value: new THREE.Vector3() }, uFogDen: { value: 0.00024 }, uExposure: { value: 1.0 }, uDim: { value: 0 },
   uRes: { value: new THREE.Vector2(1, 1) }, uPool: { value: 0 }, uHero: { value: 1 }, uPortrait: { value: 0 },
-  uNoise: { value: null }, uBake: { value: null },
+  uNoise: { value: null }, uBake: { value: null }, uSurf: { value: null },
+  uMat: { value: null }, uGridM: { value: new THREE.Vector4() }, uGridB: { value: new THREE.Vector4() },
 };
 function setLight(p) {
   const seg = p < 0.5 ? 0 : 1, t = THREE.MathUtils.smoothstep(p < 0.5 ? p * 2 : (p - 0.5) * 2, 0, 1);
@@ -138,106 +142,276 @@ const sky = new THREE.Mesh(
   })
 );
 sky.renderOrder = 5;
-scene.add(sky);
+if (!OFF.includes("sky")) scene.add(sky);
 
 // ---------- terrain + trees (built when the worker answers) ----------
+// The worker hands over a fine height grid, a surface map (normal, gully depth, concavity) and
+// baked light. Everything about the rock and snow that does not depend on the camera or the sun
+// (where snow holds, rock colour, surface relief) is then worked out once, on the GPU, into a
+// 1.6 m material map. Per frame each terrain pixel only reads that map and the baked light,
+// then lights and fogs it.
+const MAT = { w: small ? 1024 : 2048, h: small ? 600 : 1200 };
+const matBakeMat = new THREE.ShaderMaterial({
+  uniforms: { uNoise: U.uNoise, uSurf: U.uSurf, uHeight: { value: null }, uWorld: { value: new THREE.Vector4() }, uHN: { value: new THREE.Vector2() }, uMatN: { value: new THREE.Vector2(MAT.w, MAT.h) } },
+  depthTest: false, depthWrite: false,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D uNoise, uSurf, uHeight; uniform vec4 uWorld; uniform vec2 uHN, uMatN;
+    varying vec2 vUv;
+    float hAt(vec2 xz){
+      vec2 f = (xz - uWorld.xy) / uWorld.zw * (uHN - 1.0), i = floor(f), t = f - i, px = 1.0 / uHN, c = (i + 0.5) * px;
+      return mix(mix(texture2D(uHeight, c).r, texture2D(uHeight, c + vec2(px.x, 0.0)).r, t.x),
+                 mix(texture2D(uHeight, c + vec2(0.0, px.y)).r, texture2D(uHeight, c + px).r, t.x), t.y);
+    }
+    void main(){
+      vec2 q = uWorld.xy + (vUv * uMatN - 0.5) / (uMatN - 1.0) * uWorld.zw;
+      vec3 vPos = vec3(q.x, hAt(q), q.y);
+      vec4 sf = texture2D(uSurf, (q - uWorld.xy) / uWorld.zw * (uHN - 1.0) / uHN + 0.5 / uHN);
+      vec2 nxz = sf.rg * 2.0 - 1.0;
+      vec3 n = normalize(vec3(nxz.x, sqrt(max(1.0 - dot(nxz, nxz), 0.0)), nxz.y));
+      float flow = sf.b, dep = sf.a * 2.0 - 1.0;
+
+      // detail; steep faces sample it from the side so rock never smears
+      float steep = 1.0 - smoothstep(0.5, 0.85, n.y);
+      vec2 qs = vec2(vPos.x * 0.71 + vPos.z * 0.71, vPos.y * 1.3);
+      vec4 t1 = mix(texture2D(uNoise, q * 0.011), texture2D(uNoise, qs * 0.011), steep);
+      vec4 t2 = mix(texture2D(uNoise, q * 0.047), texture2D(uNoise, qs * 0.047), steep);
+      vec4 t3 = texture2D(uNoise, q * 0.0021);
+      float slopeW = smoothstep(0.97, 0.62, n.y);
+      vec3 bump = vec3(t1.g - 0.5, 0.0, t1.b - 0.5) * 1.1 + vec3(t2.g - 0.5, 0.0, t2.b - 0.5) * 0.7;
+      vec4 t4 = texture2D(uNoise, vec2(q.x * 0.03 + q.y * 0.012, q.y * 0.09));        // wind ripples on open snow
+      bump += vec3(t4.g - 0.5, 0.0, t4.b - 0.5) * 0.8 * smoothstep(0.85, 0.97, n.y);
+      vec3 nd = normalize(n + bump * (1.0 - 0.6 * smoothstep(0.75, 0.97, n.y)));
+
+      // where snow holds: gentle ground, gullies (they fill into couloirs), hollows; it is shed
+      // from the steep ribs between gullies, and its edge is ragged at every scale
+      float hold = mix(n.y, nd.y, 0.75)
+        + flow * 0.34 * slopeW
+        + max(dep, 0.0) * 0.25 - max(-dep, 0.0) * 0.15
+        + smoothstep(0.55, 0.85, fract(vPos.y / 17.0 + t1.r * 0.9 + t3.r * 0.6)) * 0.13 * slopeW   // ledges along the bedding
+        + (t1.r - 0.5) * 0.04 + (t2.r - 0.5) * 0.14 + (t3.r - 0.5) * 0.06
+        + clamp(vPos.y * 0.0003, 0.0, 0.1);
+      float snow = smoothstep(0.63, 0.67, hold);
+
+      float strata = texture2D(uNoise, vec2(vPos.y * 0.018 + t3.r * 0.7 + t1.r * 0.2, (q.x + q.y) * 0.0006)).r;
+      float rock = mix(0.05, 0.17, strata * 0.55 + t2.r * 0.45);
+      rock *= 1.0 - 0.3 * flow * (1.0 - snow);                                         // darker, damp runnels
+      rock = mix(rock, 0.2 * (0.75 + 0.5 * t2.r), clamp(dep * 1.6, 0.0, 1.0) * 0.75);  // scree
+      // stored before the snow threshold, so the edge is cut sharply per pixel later
+      gl_FragColor = vec4(clamp((hold - 0.45) / 0.4, 0.0, 1.0), rock * 4.0, nd.x * 0.5 + 0.5, nd.z * 0.5 + 0.5);
+    }`,
+});
+
+// One-off GPU pass: ambient occlusion and soft sun shadows (for the two sun heights the page
+// moves between), from the height field. R = occlusion, G/B = shadow for sun A/B.
+const lightBakeMat = new THREE.ShaderMaterial({
+  uniforms: { uHeight: { value: null }, uWorld: { value: new THREE.Vector4() }, uHN: { value: new THREE.Vector2() }, uSunA: { value: sunA }, uSunB: { value: sunB }, uHMax: { value: 0 } },
+  depthTest: false, depthWrite: false,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D uHeight; uniform vec4 uWorld; uniform vec2 uHN; uniform vec3 uSunA, uSunB; uniform float uHMax;
+    varying vec2 vUv;
+    float hAt(vec2 xz){
+      vec2 f = clamp((xz - uWorld.xy) / uWorld.zw, 0.0, 1.0) * (uHN - 1.0), i = min(floor(f), uHN - 2.0), t = f - i, px = 1.0 / uHN, c = (i + 0.5) * px;
+      return mix(mix(texture2D(uHeight, c).r, texture2D(uHeight, c + vec2(px.x, 0.0)).r, t.x),
+                 mix(texture2D(uHeight, c + vec2(0.0, px.y)).r, texture2D(uHeight, c + px).r, t.x), t.y);
+    }
+    bool inside(vec2 xz){ vec2 u = (xz - uWorld.xy) / uWorld.zw; return u.x >= 0.0 && u.y >= 0.0 && u.x <= 1.0 && u.y <= 1.0; }
+    float shadow(vec3 p, vec3 s){
+      float res = 1.0, t = 4.0;
+      for (int k = 0; k < 56; k++) {
+        vec3 x = p + s * t;
+        if (x.y > uHMax || !inside(x.xz)) break;
+        res = min(res, 9.0 * (x.y - hAt(x.xz)) / t);
+        if (res <= 0.0) return 0.0;
+        t = t * 1.11 + 2.2;
+      }
+      return clamp(res, 0.0, 1.0);
+    }
+    void main(){
+      vec2 q = uWorld.xy + (vUv * uHN - 0.5) / (uHN - 1.0) * uWorld.zw;
+      float h = hAt(q), occ = 0.0;
+      for (int a = 0; a < 12; a++) {
+        float ang = float(a) / 12.0 * 6.2831853 + 0.3; vec2 dir = vec2(cos(ang), sin(ang));
+        float m = 0.0, d = 5.0;
+        for (int k = 0; k < 6; k++) { vec2 p = q + dir * d; if (inside(p)) m = max(m, (hAt(p) - h) / d); d *= 2.1; }
+        occ += atan(m) / 1.5707963;
+      }
+      vec3 p = vec3(q.x, h + 1.5, q.y);
+      gl_FragColor = vec4(clamp(1.0 - occ / 12.0 * 1.3, 0.0, 1.0), shadow(p, uSunA), shadow(p, uSunB), 1.0);
+    }`,
+});
+
 const terrainMat = new THREE.ShaderMaterial({
   uniforms: U,
   vertexShader: COMMON + /* glsl */`
-    attribute vec4 aBake; // ambient occlusion, shadow (sun A), shadow (sun B)
-    varying vec3 vPos, vN, vBake; varying vec4 vFog;
+    uniform vec4 uGridM, uGridB;
+    varying vec3 vPos; varying vec2 vUvM, vUvB; varying vec4 vFog;
     void main(){
-      vec4 wp = modelMatrix * vec4(position, 1.0); vPos = wp.xyz; vN = normal; vBake = aBake.rgb;
+      vec4 wp = modelMatrix * vec4(position, 1.0); vPos = wp.xyz;
+      vUvM = wp.xz * uGridM.xy + uGridM.zw; vUvB = wp.xz * uGridB.xy + uGridB.zw;
       vFog = fogAt(wp.xyz);
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
   fragmentShader: COMMON + GRADE + /* glsl */`
-    uniform float uMix;
-    varying vec3 vPos, vN, vBake; varying vec4 vFog;
+    uniform sampler2D uMat, uBake; uniform float uMix;
+    varying vec3 vPos; varying vec2 vUvM, vUvB; varying vec4 vFog;
     void main(){
-      vec3 n = normalize(vN); vec2 q = vPos.xz;
-      // steep faces sample the detail from the side, so rock never smears into streaks
-      float steep = 1.0 - smoothstep(0.5, 0.85, n.y);
-      vec2 qs = vec2(vPos.x * 0.71 + vPos.z * 0.71, vPos.y * 1.3);
-      vec4 t1 = texture2D(uNoise, q * 0.011), t2 = texture2D(uNoise, q * 0.047);
-      vec2 gx = dFdx(qs), gy = dFdy(qs);              // gradients taken outside the branch
-      if (steep > 0.0) {                              // flat ground (most pixels) skips the side samples
-        t1 = mix(t1, textureGrad(uNoise, qs * 0.011, gx * 0.011, gy * 0.011), steep);
-        t2 = mix(t2, textureGrad(uNoise, qs * 0.047, gx * 0.047, gy * 0.047), steep);
-      }
-      vec4 t3 = texture2D(uNoise, q * 0.0021);
-      vec3 bump = vec3(t1.g - 0.5, 0.0, t1.b - 0.5) * 1.3 + vec3(t2.g - 0.5, 0.0, t2.b - 0.5) * 0.8;
-      vec4 t4 = texture2D(uNoise, vec2(q.x * 0.03 + q.y * 0.012, q.y * 0.09));               // wind ripples in the snow
-      bump += vec3(t4.g - 0.5, 0.0, t4.b - 0.5) * 0.9 * smoothstep(0.8, 0.97, n.y);
-      vec3 nd = normalize(n + bump * (1.0 - 0.55 * smoothstep(0.75, 0.97, n.y)));
-      // snow holds where the slope lets it, thinning on steep faces and with altitude noise
-      float hold = n.y + (t3.r - 0.5) * 0.32 + (t1.r - 0.5) * 0.16 + clamp(vPos.y * 0.00035, 0.0, 0.12);
-      float snow = smoothstep(0.6, 0.69, hold);
-      float strata = texture2D(uNoise, vec2(vPos.y * 0.012 + t3.r * 0.6 + t1.r * 0.15, (q.x + q.y) * 0.0005)).r;
-      vec3 rock = mix(vec3(0.055, 0.053, 0.058), vec3(0.17, 0.155, 0.15), strata) * (0.6 + 0.8 * t2.r);
-      vec3 alb = mix(rock, vec3(0.84, 0.88, 0.96), snow);
-      float sh = mix(vBake.g, vBake.b, uMix), ao = vBake.r;
+      vec4 m = texture2D(uMat, vUvM);
+      vec3 bk = texture2D(uBake, vUvB).rgb;
+      float ao = bk.r, sh = mix(bk.g, bk.b, uMix);
+      // finest detail per pixel (5 m and below): ragged snow edges and rock grain. One projection
+      // that never stretches badly, on flat ground or on a cliff
+      vec2 dq = vec2(vPos.x * 0.8 + vPos.z * 0.6, vPos.y + (vPos.x - vPos.z) * 0.3);
+      vec4 fd = texture2D(uNoise, dq * 0.19 + 0.53);
+      float hold = m.r * 0.4 + 0.45 + (fd.r - 0.5) * 0.1;
+      float w = max(fwidth(hold), 1e-4);
+      float snow = smoothstep(0.65 - max(0.02, w), 0.65 + max(0.02, w), hold);
+      vec2 nxz = m.ba * 2.0 - 1.0;
+      vec3 nd = normalize(vec3(nxz.x, sqrt(max(1.0 - dot(nxz, nxz), 0.0)), nxz.y) + vec3(fd.g - 0.5, 0.0, fd.b - 0.5) * 0.35 * (1.0 - snow * 0.6));
+      vec3 alb = mix(vec3(1.0, 0.96, 0.92) * m.g * 0.25 * (0.78 + 0.44 * fd.r), vec3(0.86, 0.9, 0.97), snow);
+
       float ndl = dot(nd, uSunDir);
-      float diff = mix(max(ndl, 0.0), clamp((ndl + 0.22) / 1.22, 0.0, 1.0), snow);     // snow wraps light softly
-      vec3 amb = uSkyCol * (0.5 + 0.5 * nd.y) * mix(ao, 1.0, 0.12);
+      float diff = mix(max(ndl, 0.0), clamp((ndl + 0.2) / 1.2, 0.0, 1.0), snow);       // snow wraps light softly
+      vec3 amb = uSkyCol * (0.42 + 0.58 * nd.y) * mix(ao, 1.0, 0.1);
       vec3 col = alb * (uSunCol * diff * sh + amb);
-      col += snow * vec3(0.015, 0.04, 0.10) * ao;                                         // blue shadow in snow
+      col += snow * vec3(0.012, 0.035, 0.09) * ao * (1.0 - sh * max(ndl, 0.0));         // blue in shaded snow
       // glints: a few crystals catch the sun, changing as the view moves
-      vec3 vd = normalize(vPos - cameraPosition);
-      float g = hash(floor(q * 3.0 + vd.xz * 40.0));
-      float near = 1.0 - smoothstep(120.0, 520.0, length(vPos - cameraPosition));
-      col += snow * sh * uSunCol * step(0.9975, g) * near * 0.9;
+      vec3 dv = vPos - cameraPosition; float dist = length(dv);
+      float g = hash(floor(vPos.xz * 3.0 + dv.xz / dist * 40.0));
+      col += snow * sh * uSunCol * step(0.9975, g) * (1.0 - smoothstep(120.0, 520.0, dist)) * 0.9;
       gl_FragColor = vec4(finish(mix(col, vFog.rgb, vFog.a)), 1.0);
     }`,
 });
 
+// Conifers are painted once into a texture (four spruce variants with snow on the branches)
+// and drawn as camera-facing cards, the way games and film do distant forests.
+function treeAtlas() {
+  const VW = 256, VH = 512, cv = document.createElement("canvas");
+  cv.width = VW * 4; cv.height = VH;
+  const g = cv.getContext("2d");
+  let s = 91;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  for (let v = 0; v < 4; v++) {
+    const ox = v * VW + VW / 2, top = 8 + rnd() * 16, base = VH - 4, Ht = base - top;
+    const maxR = VW * (0.4 + rnd() * 0.06);
+    g.fillStyle = "rgb(40,32,28)";
+    g.fillRect(ox - 3.5, top + Ht * 0.25, 7, base - top - Ht * 0.25);
+    const branches = [];
+    for (let y = top + 3; y < base - 16; y += 2.6 + rnd() * 2.4) {
+      const f = (y - top) / Ht;
+      const r = maxR * Math.pow(f, 0.92) * (0.6 + rnd() * 0.5) + 6;
+      for (const side of [-1, 1]) if (rnd() > 0.15) branches.push({ y, f, r: r * (0.8 + rnd() * 0.3), side, back: rnd() < 0.45 });
+    }
+    // back layer first (darker, further from the light), then the front
+    for (const pass of [true, false]) for (const b of branches) {
+      if (b.back !== pass) continue;
+      const droop = b.r * (0.14 + 0.3 * b.f) * (0.7 + rnd() * 0.6);
+      const x1 = ox + b.side * b.r, y1 = b.y + droop;
+      const cx = ox + b.side * b.r * 0.5, cy = b.y - b.r * 0.04;
+      const pt = (t) => [lerp(lerp(ox, cx, t), lerp(cx, x1, t), t), lerp(lerp(b.y, cy, t), lerp(cy, y1, t), t)];
+      const shade = pass ? 0.55 + rnd() * 0.25 : 0.8 + rnd() * 0.4;
+      // foliage: a fringe of needle sprays hanging under the branch
+      const n = Math.ceil(b.r / 2.2);
+      for (let i = 0; i < n; i++) {
+        const t = 0.08 + (i / n) * 0.92, [px, py] = pt(t);
+        const len = (4 + rnd() * 7) * (1.15 - t * 0.5);
+        const gr = Math.round((26 + rnd() * 18) * shade), rr = Math.round((14 + rnd() * 10) * shade), bb = Math.round((20 + rnd() * 10) * shade);
+        g.strokeStyle = `rgb(${rr},${gr},${bb})`;
+        g.lineWidth = 1.1 + rnd() * 1.4;
+        g.beginPath(); g.moveTo(px, py - 1.5);
+        g.lineTo(px + b.side * len * (0.3 + rnd() * 0.5), py + len * (0.6 + rnd() * 0.5));
+        g.moveTo(px, py - 1);
+        g.lineTo(px - b.side * len * 0.25, py + len * (0.7 + rnd() * 0.4));
+        g.stroke();
+      }
+      g.strokeStyle = `rgb(${Math.round(24 * shade)},${Math.round(36 * shade)},${Math.round(28 * shade)})`;
+      g.lineWidth = Math.max(1.2, 3.2 * (1 - b.f * 0.3));
+      g.beginPath(); g.moveTo(ox, b.y); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke();
+      // snow lying along the top of the branch, in clumps
+      if (!pass || rnd() < 0.3) {
+        let t = 0.12 + rnd() * 0.15;
+        while (t < 0.95) {
+          const t2 = Math.min(0.97, t + 0.12 + rnd() * 0.3);
+          if (rnd() < 0.72) {
+            const th = (2.2 + rnd() * 2.8) * (0.6 + b.f * 0.6);
+            g.lineCap = "round";
+            g.strokeStyle = "rgb(120,134,156)"; g.lineWidth = th + 1.4;
+            g.beginPath();
+            for (let u = t; u <= t2; u += 0.04) { const [px, py] = pt(u); u === t ? g.moveTo(px, py) : g.lineTo(px, py); }
+            g.stroke();
+            g.strokeStyle = `rgb(${215 + Math.round(rnd() * 20)},${224 + Math.round(rnd() * 18)},${238 + Math.round(rnd() * 14)})`; g.lineWidth = th;
+            g.beginPath();
+            for (let u = t; u <= t2; u += 0.04) { const [px, py] = pt(u); u === t ? g.moveTo(px, py - th * 0.35) : g.lineTo(px, py - th * 0.35); }
+            g.stroke();
+            g.lineCap = "butt";
+          }
+          t = t2 + 0.05 + rnd() * 0.15;
+        }
+      }
+    }
+    // leader and a cap of snow at the top
+    g.strokeStyle = "rgb(22,34,26)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(ox, top - 6); g.lineTo(ox, top + 24); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+const treeU = { ...U, uTree: { value: null }, uA2C: { value: 1 } };
 const treeMat = new THREE.ShaderMaterial({
-  uniforms: U,
+  uniforms: treeU,
+  alphaToCoverage: true,
   vertexShader: COMMON + /* glsl */`
-    attribute vec3 aInfo; // u, v, seed
-    uniform sampler2D uBake;
-    varying vec3 vN, vL, vInfo, vBake; varying vec4 vFog;
+    attribute vec4 aTree;   // x, y, z, height
+    attribute float aSeed;
+    uniform sampler2D uBake; uniform vec4 uGridB;
+    varying vec2 vUv, vLocal; varying vec3 vBake, vRight, vFwd; varying vec4 vFog; varying float vSide;
     void main(){
-      vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
-      vN = normalize(mat3(modelMatrix * instanceMatrix) * normal); vL = position; vInfo = aInfo;
-      vBake = texture2D(uBake, aInfo.xy).rgb;
-      vFog = fogAt(wp.xyz);
-      gl_Position = projectionMatrix * viewMatrix * wp;
+      float hgt = aTree.w, wid = hgt * 0.52 * (0.85 + 0.3 * fract(aSeed * 13.7));
+      vec3 base = aTree.xyz - vec3(0.0, hgt * 0.035, 0.0);
+      vec3 toCam = cameraPosition - base; toCam.y = 0.0;
+      vec3 fwd = normalize(toCam), right = vec3(fwd.z, 0.0, -fwd.x);
+      vec3 wp = base + right * position.x * wid + vec3(0.0, position.y * hgt, 0.0);
+      float variant = floor(aSeed * 3.999), flip = fract(aSeed * 7.31) > 0.5 ? -1.0 : 1.0;
+      vLocal = vec2(position.x * flip + 0.5, position.y);
+      vUv = vec2((variant + vLocal.x) * 0.25, position.y);
+      vSide = position.x * 2.0;
+      vBake = texture2D(uBake, base.xz * uGridB.xy + uGridB.zw).rgb;
+      vRight = right; vFwd = fwd;
+      vFog = fogAt(wp);
+      gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
     }`,
   fragmentShader: COMMON + GRADE + /* glsl */`
-    uniform float uMix;
-    varying vec3 vN, vL, vInfo, vBake; varying vec4 vFog;
+    uniform sampler2D uTree; uniform float uMix, uA2C;
+    varying vec2 vUv, vLocal; varying vec3 vBake, vRight, vFwd; varying vec4 vFog; varying float vSide;
     void main(){
-      vec3 n = normalize(vN);
-      float nz = texture2D(uNoise, vL.xz * 0.35 + vL.y * 0.07 + vInfo.z * 7.0).r;
-      float snow = smoothstep(0.42, 0.62, n.y + (nz - 0.5) * 0.7) * (vL.y > 0.6 ? 1.0 : 0.0);
-      vec3 alb = mix(vec3(0.012, 0.026, 0.02) * (0.7 + 0.6 * vInfo.z), vec3(0.8, 0.84, 0.92), snow);
+      vec4 tx = texture2D(uTree, vUv);
+      // keep the silhouette full at a distance (mipmaps thin out alpha), then sharpen it
+      vec2 dd = fwidth(vUv * vec2(1024.0, 512.0));
+      float lod = max(0.0, log2(max(max(dd.x, dd.y), 1e-4)));
+      float a = tx.a * (1.0 + 0.35 * lod);
+      a = clamp((a - 0.45) / max(fwidth(a), 1e-3) + 0.5, 0.0, 1.0);
+      if (uA2C < 0.5) { if (a < 0.5) discard; a = 1.0; }
+      else if (a < 0.01) discard;
+      vec3 alb = pow(tx.rgb / max(tx.a, 0.05), vec3(2.2));
+      float snowy = smoothstep(0.08, 0.35, alb.b);
+      vec3 n = normalize(vRight * vSide * 0.75 + vec3(0.0, mix(0.3, 1.0, snowy), 0.0) + vFwd * 0.55);
       float sh = mix(vBake.g, vBake.b, uMix);
       float ndl = dot(n, uSunDir);
-      vec3 col = alb * (uSunCol * max(ndl, 0.0) * sh * 0.9 + uSkyCol * (0.45 + 0.4 * n.y) * (0.55 + 0.45 * vBake.r));
-      gl_FragColor = vec4(finish(mix(col, vFog.rgb, vFog.a)), 1.0);
+      float occl = mix(0.4, 1.0, smoothstep(0.0, 0.8, vLocal.y)) * (0.6 + 0.4 * vBake.r);
+      vec3 col = alb * (uSunCol * max(ndl, 0.0) * sh * 0.95 + uSkyCol * (0.45 + 0.55 * n.y) * occl);
+      gl_FragColor = vec4(finish(mix(col, vFog.rgb, vFog.a)), a);
     }`,
 });
-
-function pineGeometry() {
-  // four stacked, slightly drooping tiers and a trunk; unit height ~ 1
-  const parts = [];
-  const tiers = [[0.27, 0.3, 0.1], [0.23, 0.28, 0.26], [0.19, 0.26, 0.42], [0.145, 0.24, 0.57], [0.1, 0.22, 0.7], [0.055, 0.2, 0.82]];
-  for (const [r, h, y] of tiers) { const g = new THREE.ConeGeometry(r, h, 8, 1, true); g.translate(0, y + h / 2, 0); parts.push(g.toNonIndexed()); }
-  const trunk = new THREE.CylinderGeometry(0.03, 0.04, 0.2, 5, 1, true); trunk.translate(0, 0.1, 0); parts.push(trunk.toNonIndexed());
-  let count = 0; for (const p of parts) count += p.attributes.position.count;
-  const pos = new Float32Array(count * 3), nrm = new Float32Array(count * 3);
-  let o = 0;
-  for (const p of parts) { pos.set(p.attributes.position.array, o * 3); nrm.set(p.attributes.normal.array, o * 3); o += p.attributes.position.count; }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
-  return g;
-}
 
 let heightAt = () => 0;
 const meshes = { sky };
-function build({ H, NRM, BAKE, TEX, TREES }) {
+function build({ H, SURF, TEX, TREES, hMax }) {
   const { nx, nz, X0, X1, Z0, Z1 } = W;
   const dx = (X1 - X0) / (nx - 1), dz = (Z1 - Z0) / (nz - 1);
   heightAt = (x, z) => {
@@ -251,49 +425,93 @@ function build({ H, NRM, BAKE, TEX, TREES }) {
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.magFilter = THREE.LinearFilter; noise.minFilter = THREE.LinearMipmapLinearFilter; noise.generateMipmaps = true;
   noise.anisotropy = 4; noise.needsUpdate = true;
-  const bake = new THREE.DataTexture(BAKE, nx, nz, THREE.RGBAFormat);
-  bake.magFilter = bake.minFilter = THREE.LinearFilter; bake.needsUpdate = true;
-  U.uNoise.value = noise; U.uBake.value = bake;
+  const surf = new THREE.DataTexture(SURF, nx, nz, THREE.RGBAFormat);
+  surf.magFilter = THREE.LinearFilter; surf.minFilter = THREE.LinearMipmapLinearFilter; surf.generateMipmaps = true;
+  surf.anisotropy = 4; surf.needsUpdate = true;
+  U.uNoise.value = noise; U.uSurf.value = surf;
+  // world xz -> texel-centred uv, for the fine surface map and the half-resolution bake
+  const gridUv = (v, n, m) => { const sx = (n - 1) / n / (X1 - X0), sz = (m - 1) / m / (Z1 - Z0); v.set(sx, sz, 0.5 / n - X0 * sx, 0.5 / m - Z0 * sz); };
+  gridUv(U.uGridM.value, MAT.w, MAT.h); gridUv(U.uGridB.value, nx, nz);
 
-  const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
+  // one-off GPU pass: the material map (see matBakeMat)
+  const hTex = new THREE.DataTexture(H, nx, nz, THREE.RedFormat, THREE.FloatType);
+  hTex.needsUpdate = true;
+  matBakeMat.uniforms.uHeight.value = hTex;
+  matBakeMat.uniforms.uWorld.value.set(X0, Z0, X1 - X0, Z1 - Z0);
+  matBakeMat.uniforms.uHN.value.set(nx, nz);
+  const matRT = new THREE.WebGLRenderTarget(MAT.w, MAT.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  matRT.texture.anisotropy = 4;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matBakeMat);
+  const bakeScene = new THREE.Scene(), bakeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  bakeScene.add(quad);
+  renderer.setRenderTarget(matRT);
+  renderer.render(bakeScene, bakeCam);
+  // and the light map, at the full grid resolution
+  const lightRT = new THREE.WebGLRenderTarget(nx, nz, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  Object.assign(lightBakeMat.uniforms, { uHeight: { value: hTex }, uHMax: { value: hMax } });
+  lightBakeMat.uniforms.uWorld.value.set(X0, Z0, X1 - X0, Z1 - Z0);
+  lightBakeMat.uniforms.uHN.value.set(nx, nz);
+  quad.material = lightBakeMat;
+  renderer.setRenderTarget(lightRT);
+  renderer.render(bakeScene, bakeCam);
+  renderer.setRenderTarget(null);
+  U.uMat.value = matRT.texture; U.uBake.value = lightRT.texture;
+  hTex.dispose(); surf.dispose(); quad.geometry.dispose(); matBakeMat.dispose(); lightBakeMat.dispose();
+
+  const pos = new Float32Array(nx * nz * 3);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i;
     pos[k * 3] = X0 + i * dx; pos[k * 3 + 1] = H[k]; pos[k * 3 + 2] = Z0 + j * dz;
-    uv[k * 2] = (i + 0.5) / nx; uv[k * 2 + 1] = (j + 0.5) / nz;
   }
-  const idx = new Uint32Array((nx - 1) * (nz - 1) * 6);
-  let o = 0;
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-    idx[o++] = a; idx[o++] = c; idx[o++] = b; idx[o++] = b; idx[o++] = c; idx[o++] = d;
+  // The terrain is cut into tiles that share one vertex buffer. Tiles outside the view are
+  // skipped entirely, and the rest are drawn nearest first, so slopes hidden behind closer ground
+  // fail the depth test before any shading runs. Same picture, much less work per frame.
+  const release = function () { this.array = null; };  // the GPU has its copy; free the memory
+  const posAttr = new THREE.BufferAttribute(pos, 3).onUpload(release);
+  const terrain = new THREE.Group();
+  const TX = small ? 6 : 12, TZ = small ? 4 : 8;
+  for (let tz = 0; tz < TZ; tz++) for (let tx = 0; tx < TX; tx++) {
+    const i0 = Math.floor((tx * (nx - 1)) / TX), i1 = Math.floor(((tx + 1) * (nx - 1)) / TX);
+    const j0 = Math.floor((tz * (nz - 1)) / TZ), j1 = Math.floor(((tz + 1) * (nz - 1)) / TZ);
+    const idx = new Uint32Array((i1 - i0) * (j1 - j0) * 6);
+    let o = 0, lo = 1e9, hi = -1e9;
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+      lo = Math.min(lo, H[a], H[b], H[c], H[d]); hi = Math.max(hi, H[a], H[b], H[c], H[d]);
+      // split each cell along its shorter diagonal so ridgelines stay crisp
+      if (Math.abs(H[a] - H[d]) < Math.abs(H[b] - H[c])) { idx[o++] = a; idx[o++] = c; idx[o++] = d; idx[o++] = a; idx[o++] = d; idx[o++] = b; }
+      else { idx[o++] = a; idx[o++] = c; idx[o++] = b; idx[o++] = b; idx[o++] = c; idx[o++] = d; }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", posAttr);
+    geo.setIndex(new THREE.BufferAttribute(idx, 1).onUpload(release));
+    const cx = X0 + ((i0 + i1) / 2) * dx, cz = Z0 + ((j0 + j1) / 2) * dz;
+    const r = Math.hypot(((i1 - i0) * dx) / 2, ((j1 - j0) * dz) / 2, (hi - lo) / 2);
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (lo + hi) / 2, cz), r);  // set up front: the arrays are freed
+    terrain.add(new THREE.Mesh(geo, terrainMat));
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute("normal", new THREE.BufferAttribute(NRM, 3));
-  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute("aBake", new THREE.BufferAttribute(BAKE, 4, true));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  const terrain = new THREE.Mesh(geo, terrainMat);
-  terrain.frustumCulled = false;
-  scene.add(terrain);
+  if (!OFF.includes("terrain")) scene.add(terrain);
   meshes.terrain = terrain;
 
-  const n = TREES.length / 6;
-  const pine = pineGeometry();
-  const info = new Float32Array(n * 3);
-  const trees = new THREE.InstancedMesh(pine, treeMat, n);
-  const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const n = TREES.length / 5;
+  const card = new THREE.InstancedBufferGeometry();
+  card.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3));
+  card.setIndex([0, 1, 2, 0, 2, 3]);
+  const at = new Float32Array(n * 4), sd = new Float32Array(n);
   for (let t = 0; t < n; t++) {
-    const k = t * 6, s = TREES[k + 3] * 22;
-    p.set(TREES[k], TREES[k + 1], TREES[k + 2]);
-    qt.setFromAxisAngle(up, TREES[k + 4]);
-    sc.set(s * (0.85 + TREES[k + 5] * 0.3), s, s * (0.85 + TREES[k + 5] * 0.3));
-    trees.setMatrixAt(t, m.compose(p, qt, sc));
-    info[t * 3] = ((p.x - X0) / dx + 0.5) / nx; info[t * 3 + 1] = ((p.z - Z0) / dz + 0.5) / nz; info[t * 3 + 2] = TREES[k + 5];
+    const k = t * 5;
+    at[t * 4] = TREES[k]; at[t * 4 + 1] = TREES[k + 1]; at[t * 4 + 2] = TREES[k + 2]; at[t * 4 + 3] = TREES[k + 3];
+    sd[t] = TREES[k + 4];
   }
-  pine.setAttribute("aInfo", new THREE.InstancedBufferAttribute(info, 3));
+  card.setAttribute("aTree", new THREE.InstancedBufferAttribute(at, 4));
+  card.setAttribute("aSeed", new THREE.InstancedBufferAttribute(sd, 1));
+  card.instanceCount = n;
+  treeU.uTree.value = treeAtlas();
+  treeU.uA2C.value = renderer.getContext().getContextAttributes().antialias ? 1 : 0;
+  const trees = new THREE.Mesh(card, treeMat);
   trees.frustumCulled = false;
-  scene.add(trees);
+  trees.renderOrder = -1;   // the forest is cheap to shade and hides terrain behind it: draw it first
+  if (!OFF.includes("trees")) scene.add(trees);
   meshes.trees = trees;
 }
 
@@ -354,7 +572,7 @@ snow.renderOrder = 10;
 // Snow lives in its own pass on top of the landscape. Every flake stays within ~80 m of the
 // camera and well above the ground, so nothing in the landscape ever needs to hide one.
 const fx = new THREE.Scene();
-if (!reduce) fx.add(snow);
+if (!reduce && !OFF.includes("snow")) fx.add(snow);
 meshes.snow = snow;
 
 // ---------- landscape cache ----------
@@ -528,10 +746,12 @@ if (DEBUG) window.__scene = { meshes, stats, renderer, setCache: (v) => { useCac
 
 // ---------- boot: build the range in a worker, then fade the scene in ----------
 setLight(0);
-const worker = new Worker(new URL("./terrain-worker.js", import.meta.url));
+// the version tag makes browsers fetch the new worker after a deploy instead of a cached one
+const worker = new Worker(new URL("./terrain-worker.js?v=20261218", import.meta.url));
 let built = false;
 worker.onmessage = (e) => {
   build(e.data); built = true;
+  if (DEBUG) console.log("terrain build ms (heights, erosion, surface, rest):", e.data.times.join(", "));
   worker.terminate();
   resize();
   prog = target;
@@ -545,5 +765,5 @@ worker.onmessage = (e) => {
   requestAnimationFrame(() => root.classList.add("scene-ready"));
 };
 worker.onerror = () => root.classList.add("no-webgl");
-worker.postMessage({ ...W, sunA: sunA.toArray(), sunB: sunB.toArray(), treeCount: small ? 700 : 1600, seed: 20261217 });
+worker.postMessage({ ...W, treeCount: small ? 1400 : 3200, seed: 20261217 });
 resize();

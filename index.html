@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="preload" href="assets/scene-fallback.jpg" as="image" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="preload" href="assets/scene-fallback.jpg?v=20261218" as="image" />
+  <link rel="stylesheet" href="style.css?v=20261218" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin />
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
@@ -89,14 +89,14 @@
     <section id="about" class="sec">
       <div class="wrap two">
         <div>
-          <h2 class="rv">About</h2>
-          <p class="lede rv">Three revisions of the same curiosity.</p>
+          <h2 >About</h2>
+          <p class="lede">Three revisions of the same curiosity.</p>
         </div>
         <div class="body">
-          <p class="rv">I started with dashboards, learning what data could say. Then came computer vision, teaching a webcam to read a face. Now it’s LLM systems. By day I’m a GenAI engineer at IT Resonance, working on agents, retrieval and evaluation for enterprise SAP integration.</p>
-          <p class="rv">After hours I build evaluation tools and offline data software, and I make small pieces of generative art for people I care about.</p>
-          <h3 class="minor rv">How I work</h3>
-          <ul class="beliefs rv">
+          <p >I started with dashboards, learning what data could say. Then came computer vision, teaching a webcam to read a face. Now it’s LLM systems. By day I’m a GenAI engineer at IT Resonance, working on agents, retrieval and evaluation for enterprise SAP integration.</p>
+          <p >After hours I build evaluation tools and offline data software, and I make small pieces of generative art for people I care about.</p>
+          <h3 class="minor">How I work</h3>
+          <ul class="beliefs">
             <li><b>Measure it.</b> If quality isn’t measured, it can’t be trusted. Every system gets an eval and a release gate.</li>
             <li><b>Keep the core deterministic.</b> The model sits at the edges. The logic you depend on stays testable.</li>
             <li><b>Your data stays yours.</b> Offline-first wherever it can be.</li>
@@ -108,9 +108,9 @@
     <!-- Skills -->
     <section id="skills" class="sec">
       <div class="wrap">
-        <h2 class="rv">Skills</h2>
-        <p class="lede rv">The kit I build with, day to day.</p>
-        <dl class="skills rv">
+        <h2 >Skills</h2>
+        <p class="lede">The kit I build with, day to day.</p>
+        <dl class="skills">
           <div><dt>GenAI</dt><dd>Multi-agent systems, RAG, hybrid search, reranking, tool calling, MCP, knowledge graphs, LLM evaluation</dd></div>
           <div><dt>Frameworks</dt><dd>LangGraph, LangChain, FastAPI, Pydantic, Flask, Streamlit, Next.js</dd></div>
           <div><dt>Languages</dt><dd>Python, TypeScript, SQL, JavaScript, HTML &amp; CSS</dd></div>
@@ -124,10 +124,10 @@
     <!-- Projects -->
     <section id="projects" class="sec">
       <div class="wrap">
-        <h2 class="rv">Projects</h2>
-        <p class="lede rv">Built to be trusted, not just demoed.</p>
+        <h2 >Projects</h2>
+        <p class="lede">Built to be trusted, not just demoed.</p>
         <div class="systems">
-          <article class="sys rv">
+          <article class="sys">
             <p class="kicker">Evaluation &amp; LLMOps</p>
             <h3>RAGOps Lab</h3>
             <p>A RAG assistant that fails on purpose. A labelled eval explains why, and a GitHub Actions release gate blocks the regression. It’s told in five acts: failure, investigation, improvement, regression, challenge.</p>
@@ -139,7 +139,7 @@
             <p class="tags">Python · RAG · Gemini · Streamlit · pytest · GitHub Actions</p>
             <a class="sys-link" href="https://github.com/dasarivamsikrishna07/ragops-lab" target="_blank" rel="noopener">View on GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg></a>
           </article>
-          <article class="sys rv">
+          <article class="sys">
             <p class="kicker">Data quality · Offline-first</p>
             <h3>Import Doctor</h3>
             <p>An offline data-quality engine for CSV, Excel, JSON and XML. It explains every issue in plain language and fixes it reversibly. The validation core is fully deterministic, and its architecture rules are enforced in CI.</p>
@@ -151,7 +151,7 @@
             <p class="tags">Python 3.12 · mypy --strict · ruff · import-linter · pytest</p>
             <a class="sys-link" href="https://github.com/dasarivamsikrishna07/import-doctor" target="_blank" rel="noopener">View on GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg></a>
           </article>
-          <article class="sys sys-wide rv">
+          <article class="sys sys-wide">
             <div>
               <p class="kicker">Static site generation · Private repository</p>
               <h3>SkillUp Arena</h3>
@@ -170,48 +170,48 @@
     <!-- Creative lab -->
     <section id="lab" class="sec">
       <div class="wrap">
-        <h2 class="rv">Creative lab</h2>
-        <p class="lede rv">Small things, made for fun and for people. Every piece runs live in your browser.</p>
+        <h2 >Creative lab</h2>
+        <p class="lede">Small things, made for fun and for people. Every piece runs live in your browser.</p>
         <div class="gallery">
-          <a class="tile tile-hero rv" href="https://dasarivamsikrishna07.github.io/python_portrait/" target="_blank" rel="noopener">
+          <a class="tile tile-hero" href="https://dasarivamsikrishna07.github.io/python_portrait/" target="_blank" rel="noopener">
             <img src="assets/lab/oil-painting-studio.jpg" alt="A mountain lake at sunrise, repainted as an oil painting in thick, curved brushstrokes" width="1120" height="630" loading="lazy" />
             <span class="tile-meta"><b>Oil Painting Studio</b><small>Drop in any photo and watch it painted in oil, stroke by stroke, from the first block-in to the last highlight. Faces get portrait treatment. Your photo never leaves your browser.</small><em>JavaScript · Canvas · MediaPipe · Python</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/a-thousand-ways/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/a-thousand-ways/" target="_blank" rel="noopener">
             <img src="assets/lab/a-thousand-ways.jpg" alt="A glowing heart drawn from the words I love you in 206 languages" width="1138" height="640" loading="lazy" />
             <span class="tile-meta"><b>A Thousand Ways to Say I Love You</b><small>A short animated story that ends in a heart drawn from “I love you” in 206 languages.</small><em>Next.js · TypeScript · Canvas</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/eye_python/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/eye_python/" target="_blank" rel="noopener">
             <img src="assets/lab/eye.jpg" alt="Thousands of words arranged into the shape of an eye" width="800" height="500" loading="lazy" />
             <span class="tile-meta"><b>The Eye Within Words</b><small>Thousands of quotes form an eye that blinks and follows your cursor.</small><em>Python · Canvas</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/flower2_python/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/flower2_python/" target="_blank" rel="noopener">
             <img src="assets/lab/sakura.jpg" alt="Pink cherry blossoms on a dark background, rendered in 3D" width="800" height="499" loading="lazy" />
             <span class="tile-meta"><b>Sakura in 3D</b><small>A cherry branch blooms petal by petal. Every frame comes from one Python script, with no 3D engine.</small><em>Python · NumPy · OpenCV</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/lily-animation-python/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/lily-animation-python/" target="_blank" rel="noopener">
             <img src="assets/lab/lily.jpg" alt="A bouquet of oriental lilies opening" width="800" height="500" loading="lazy" />
             <span class="tile-meta"><b>Lily Bouquet</b><small>Oriental lilies open in 3D, rendered procedurally.</small><em>Python · NumPy · OpenCV</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/sunflower/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/sunflower/" target="_blank" rel="noopener">
             <img src="assets/lab/sunflower.jpg" alt="Hand-drawn sunflowers on a night sky" width="800" height="500" loading="lazy" />
             <span class="tile-meta"><b>Sunflowers</b><small>Hand-drawn sunflowers grow, sway and bloom at night.</small><em>HTML · CSS · JS</em></span>
           </a>
-          <a class="tile tile-game rv" href="https://dasarivamsikrishna07.github.io/Block-Puzzle-Game/" target="_blank" rel="noopener">
+          <a class="tile tile-game" href="https://dasarivamsikrishna07.github.io/Block-Puzzle-Game/" target="_blank" rel="noopener">
             <span class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <span class="tile-meta"><b>Neon Blocks</b><small>A falling-block puzzle with particles, power-ups and touch controls, compiled to WebAssembly.</small><em>Pygame · WASM</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/birthday_wish/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/birthday_wish/" target="_blank" rel="noopener">
             <img src="assets/lab/birthday-wish.jpg" alt="An animated birthday card" width="800" height="500" loading="lazy" />
             <span class="tile-meta"><b>Birthday Card</b><small>A six-page card with a countdown, a memory lane and a letter.</small><em>HTML · CSS · JS</em></span>
           </a>
-          <a class="tile rv" href="https://dasarivamsikrishna07.github.io/be-my-valentine/" target="_blank" rel="noopener">
+          <a class="tile" href="https://dasarivamsikrishna07.github.io/be-my-valentine/" target="_blank" rel="noopener">
             <img src="assets/lab/be-my-valentine.jpg" alt="A playful valentine page" width="800" height="500" loading="lazy" />
             <span class="tile-meta"><b>Be My Valentine</b><small>The “No” button runs away. Add ?to=Name to personalise the link.</small><em>HTML · CSS · JS</em></span>
           </a>
         </div>
 
-        <div class="also rv">
+        <div class="also">
           <h3 class="minor">Also built</h3>
           <ul>
             <li><a href="https://deploy-agent-chi.vercel.app" target="_blank" rel="noopener"><b>Ask Vamsi</b><span>A public AI agent that answers questions about my work, with tools and rate limits</span><em>Next.js · Gemini</em></a></li>
@@ -230,18 +230,18 @@
     <section id="experience" class="sec">
       <div class="wrap two">
         <div>
-          <h2 class="rv">Experience</h2>
-          <p class="lede rv">Every year, a step higher.</p>
+          <h2 >Experience</h2>
+          <p class="lede">Every year, a step higher.</p>
         </div>
         <div class="body">
           <ol class="timeline">
-            <li class="rv now"><span class="yr">2026 – now</span><div><h3>Associate GenAI Developer</h3><p class="org">IT Resonance</p><p>LLM agents, retrieval and evaluation for enterprise SAP integration.</p></div></li>
-            <li class="rv"><span class="yr">2025</span><div><h3>AI Intern</h3><p class="org">IT Resonance</p><p>OCR, document and email AI pipelines.</p></div></li>
-            <li class="rv"><span class="yr">2024</span><div><h3>Data Science &amp; ML Intern</h3><p class="org">Datavalley</p><p>Python and SQL analysis for reporting.</p></div></li>
+            <li class="now"><span class="yr">2026 – now</span><div><h3>Associate GenAI Developer</h3><p class="org">IT Resonance</p><p>LLM agents, retrieval and evaluation for enterprise SAP integration.</p></div></li>
+            <li ><span class="yr">2025</span><div><h3>AI Intern</h3><p class="org">IT Resonance</p><p>OCR, document and email AI pipelines.</p></div></li>
+            <li ><span class="yr">2024</span><div><h3>Data Science &amp; ML Intern</h3><p class="org">Datavalley</p><p>Python and SQL analysis for reporting.</p></div></li>
           </ol>
-          <h3 class="minor rv">Education</h3>
+          <h3 class="minor">Education</h3>
           <ol class="timeline">
-            <li class="rv"><span class="yr">2020 – 24</span><div><h3>B.Tech, Computer Science</h3><p class="org">Sri Venkateswara Engineering College</p><p>CGPA 8.18</p></div></li>
+            <li ><span class="yr">2020 – 24</span><div><h3>B.Tech, Computer Science</h3><p class="org">Sri Venkateswara Engineering College</p><p>CGPA 8.18</p></div></li>
           </ol>
         </div>
       </div>
@@ -251,14 +251,14 @@
     <section id="resume" class="sec">
       <div class="wrap two record">
         <div>
-          <h2 class="rv">Resume</h2>
-          <p class="lede rv">Everything above on one page, ready to forward to your hiring team.</p>
-          <div class="actions rv">
+          <h2 >Resume</h2>
+          <p class="lede">Everything above on one page, ready to forward to your hiring team.</p>
+          <div class="actions">
             <a class="btn solid" href="Vamsi_Krishna_Dasari_Resume.pdf" download>Download PDF <svg class="ic" aria-hidden="true"><use href="#i-download" /></svg></a>
             <a class="btn ghost" href="Vamsi_Krishna_Dasari_Resume.pdf" target="_blank" rel="noopener">Open in new tab <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg></a>
           </div>
         </div>
-        <div class="doc rv">
+        <div class="doc">
           <div class="doc-bar"><span>Vamsi_Krishna_Dasari_Resume.pdf</span><span>1 page</span></div>
           <div class="doc-frame">
             <img src="assets/resume-preview.jpg" alt="Preview of the first page of the resume" width="900" height="1272" loading="lazy" decoding="async" />
@@ -271,10 +271,10 @@
     <!-- Contact -->
     <section id="contact" class="sec contact">
       <div class="wrap">
-        <h2 class="huge rv">Let’s talk.</h2>
-        <p class="lede rv">Hiring for GenAI or AI engineering, or building something with language models? I’d like to hear about it.</p>
-        <a class="email rv" href="mailto:dasarivamsikrishna07@gmail.com">dasarivamsikrishna07@gmail.com</a>
-        <div class="links rv">
+        <h2 class="huge">Let’s talk.</h2>
+        <p class="lede">Hiring for GenAI or AI engineering, or building something with language models? I’d like to hear about it.</p>
+        <a class="email" href="mailto:dasarivamsikrishna07@gmail.com">dasarivamsikrishna07@gmail.com</a>
+        <div class="links">
           <a class="btn ghost" href="https://www.linkedin.com/in/vamsikrishna-dasari/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-linkedin" /></svg> LinkedIn</a>
           <a class="btn ghost" href="https://github.com/dasarivamsikrishna07" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github" /></svg> GitHub</a>
           <a class="btn ghost" href="https://deploy-agent-chi.vercel.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat" /></svg> Ask my AI agent</a>
@@ -291,12 +291,6 @@
 
   <script>
   (() => {
-    // reveal on scroll
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    document.querySelectorAll(".rv").forEach((n) => io.observe(n));
-
     // highlight the nav item for the section in view
     const links = [...document.querySelectorAll(".bar nav a")];
     const map = { about: "about", skills: "about", projects: "projects", lab: "projects", experience: "experience", resume: "resume", contact: "contact" };
@@ -345,7 +339,7 @@
     });
   })();
   </script>
-  <script src="js/drift.js" defer></script>
-  <script type="module" src="js/scene.js"></script>
+  <script src="js/drift.js?v=20261218" defer></script>
+  <script type="module" src="js/scene.js?v=20261218"></script>
 </body>
 </html>

@@ -94,7 +94,7 @@
         </div>
         <div class="body">
           <p >I started with dashboards, learning what data could say. Then came computer vision, teaching a webcam to read a face. Now it’s LLM systems. By day I’m a GenAI engineer at IT Resonance, working on agents, retrieval and evaluation for enterprise SAP integration.</p>
-          <p >After hours I build evaluation tools and offline data software, and I make small pieces of generative art for people I care about.</p>
+          <p >After hours I build a deep learning framework in Rust, code search for real GitHub issues, evaluation tools and offline data software, and I make small pieces of generative art for people I care about.</p>
           <h3 class="minor">How I work</h3>
           <ul class="beliefs">
             <li><b>Measure it.</b> If quality isn’t measured, it can’t be trusted. Every system gets an eval and a release gate.</li>
@@ -113,7 +113,7 @@
         <dl class="skills">
           <div><dt>GenAI</dt><dd>Multi-agent systems, RAG, hybrid search, reranking, tool calling, MCP, knowledge graphs, LLM evaluation</dd></div>
           <div><dt>Frameworks</dt><dd>LangGraph, LangChain, FastAPI, Pydantic, Flask, Streamlit, Next.js</dd></div>
-          <div><dt>Languages</dt><dd>Python, TypeScript, SQL, JavaScript, HTML &amp; CSS</dd></div>
+          <div><dt>Languages</dt><dd>Python, Rust, TypeScript, SQL, JavaScript, HTML &amp; CSS</dd></div>
           <div><dt>Data</dt><dd>PostgreSQL, pgvector, Neo4j, Supabase, pandas, NumPy, OpenCV, Power BI</dd></div>
           <div><dt>Quality</dt><dd>pytest, mypy --strict, ruff, import-linter, Langfuse</dd></div>
           <div><dt>Cloud &amp; delivery</dt><dd>Google Cloud (Cloud Run, Cloud Storage), Docker, GitHub Actions, SAP BTP, Vercel, Linux</dd></div>
@@ -127,6 +127,30 @@
         <h2 >Projects</h2>
         <p class="lede">Built to be trusted, not just demoed.</p>
         <div class="systems">
+          <article class="sys">
+            <p class="kicker">Deep learning · Rust · From scratch</p>
+            <h3>Ferrite</h3>
+            <p>A deep learning framework written from scratch in Rust, with no ML libraries: a tensor engine with reverse-mode autograd, a transformer language model, AdamW training with crash-safe checkpoints, KV-cache inference and the GPT-2 tokenizer. Every operation is checked against PyTorch, and it runs OpenAI’s GPT-2 with outputs matching Hugging Face.</p>
+            <dl class="stats">
+              <div><dt>Ops matching PyTorch</dt><dd>45/45</dd></div>
+              <div><dt>GPT-2 runs in Rust</dt><dd>124M</dd></div>
+              <div><dt>ML libraries used</dt><dd>0</dd></div>
+            </dl>
+            <p class="tags">Rust · Rayon · autograd · transformers · PyTorch for validation</p>
+            <a class="sys-link" href="https://github.com/dasarivamsikrishna07/ferrite" target="_blank" rel="noopener">View on GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg></a>
+          </article>
+          <article class="sys">
+            <p class="kicker">Code search · Retrieval · Evaluation</p>
+            <h3>RepoScope</h3>
+            <p>Reads a GitHub issue and ranks the source files that need changing. An incremental tree-sitter index in PostgreSQL feeds hybrid keyword and embedding search, measured on 140 real issues from SWE-bench Lite. Top-5 file accuracy went from 11.4% to 65.0%.</p>
+            <dl class="stats">
+              <div><dt>Top-5 file accuracy</dt><dd>65%</dd></div>
+              <div><dt>SWE-bench issues</dt><dd>140</dd></div>
+              <div><dt>Faster re-index</dt><dd>42×</dd></div>
+            </dl>
+            <p class="tags">Python · PostgreSQL · pgvector · tree-sitter · BM25 · ONNX</p>
+            <a class="sys-link" href="https://github.com/dasarivamsikrishna07/reposcope" target="_blank" rel="noopener">View on GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg></a>
+          </article>
           <article class="sys">
             <p class="kicker">Evaluation &amp; LLMOps</p>
             <h3>RAGOps Lab</h3>
@@ -224,7 +248,7 @@
             <li><a href="https://github.com/dasarivamsikrishna07/Amazon_Sales_Analysis" target="_blank" rel="noopener"><b>Amazon Sales Analysis</b><span>Pricing, discount and rating patterns, from EDA to dashboards</span><em>pandas · SQL · Power BI</em></a></li>
             <li><a href="https://github.com/dasarivamsikrishna07/bank-loan-dashboard" target="_blank" rel="noopener"><b>Bank Loan Dashboard</b><span>Approvals, default risk and applicant demographics</span><em>Power BI</em></a></li>
             <li><a href="https://github.com/dasarivamsikrishna07/Car_Sales_Analysis" target="_blank" rel="noopener"><b>Car Sales Insights</b><span>Regional, model and customer-segment trends</span><em>Power BI · Excel</em></a></li>
-            <li><a href="https://github.com/dasarivamsikrishna07" target="_blank" rel="noopener"><b>Everything else</b><span>21 public repositories, from Power BI dashboards to WebAssembly games</span><em>github.com/dasarivamsikrishna07</em></a></li>
+            <li><a href="https://github.com/dasarivamsikrishna07" target="_blank" rel="noopener"><b>Everything else</b><span>23 public repositories, from Power BI dashboards to WebAssembly games</span><em>github.com/dasarivamsikrishna07</em></a></li>
           </ul>
         </div>
       </div>
